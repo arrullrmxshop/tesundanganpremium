@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Undangan Pernikahan — Mempelai Wanita & Mempelai Pria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fdf8f5;
+      --bg-cream-alt: #f8efe9;
+      --pink-soft: #f3dcd8;
+      --pink-blush: #e7bdb7;
+      --rose-muted: #c2837d;
+      --rose-deep: #9c5b55;
+      --text-dark: #3a2b29;
+      --text-muted: #6e5855;
+      --border-soft: rgba(194, 131, 125, 0.28);
+      --card-bg: rgba(255, 252, 250, 0.88);
+      --shadow-soft: 0 18px 45px rgba(156, 91, 85, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: linear-gradient(155deg, var(--bg-cream) 0%, var(--bg-cream-alt) 52%, var(--pink-soft) 100%);
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Layer bunga berterbangan & reaksi bubble */
+    #petal-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .petal-bubble {
+      position: fixed;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(243, 220, 216, 0.45));
+      border: 1px solid rgba(194, 131, 125, 0.35);
+      box-shadow: 0 6px 18px rgba(194, 131, 125, 0.16);
+      font-size: 20px;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+      will-change: transform;
+    }
+
+    .petal-bubble:hover {
+      transform: scale(1.12);
+    }
+
+    .bubble-reaction {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 250, 248, 0.96);
+      border: 1px solid var(--border-soft);
+      color: var(--rose-deep);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(156, 91, 85, 0.18);
+      transform: translate(-50%, -50%);
+      animation: popFloat 1.35s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes popFloat {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -30%) scale(0.82);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.04);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -115%) scale(0.96);
+      }
+    }
+
+    /* Container utama */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 18px 36px;
+    }
+
+    .page-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: 28px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow-soft);
+      animation: fadePage 0.45s ease;
+    }
+
+    @media (min-width: 640px) {
+      .page-card {
+        padding: 46px 44px;
+      }
+    }
+
+    @keyframes fadePage {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .eyebrow {
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .title-serif {
+      font-family: 'Cormorant Garamond', serif;
+      text-align: center;
+      color: var(--text-dark);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .divider {
+      width: 72px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose-muted), transparent);
+      margin: 20px auto;
+    }
+
+    /* Typing kursor menempel tepat di akhir teks */
+    .typing-wrap {
+      text-align: center;
+      margin: 18px auto 26px;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+
+    .typing-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(22px, 4vw, 30px);
+      color: var(--rose-deep);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .cursor-inline {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: var(--rose-deep);
+      margin-left: 3px;
+      vertical-align: -0.1em;
+      animation: blinkCursor 0.85s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Frame foto premium */
+    .photo-frame {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto 24px;
+      border-radius: 22px;
+      padding: 8px;
+      background: linear-gradient(145deg, #fffdfb, var(--pink-soft));
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 12px 28px rgba(156, 91, 85, 0.12);
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .photo-caption {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .couple-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin: 22px 0;
+    }
+
+    @media (min-width: 600px) {
+      .couple-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .couple-box {
+      background: #fffdfb;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .couple-box img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .couple-role {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--rose-muted);
+      font-weight: 600;
+    }
+
+    .couple-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-top: 4px;
+    }
+
+    .parents-text {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .letter-body {
+      font-size: 15.5px;
+      color: var(--text-dark);
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 22px;
+    }
+
+    .letter-body p {
+      margin-bottom: 14px;
+    }
+
+    .date-badge {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--rose-deep);
+      font-weight: 600;
+      font-size: 14px;
+      margin: 12px auto 20px;
+    }
+
+    .location-card {
+      background: #fffdfb;
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 26px 22px;
+      text-align: center;
+      margin: 18px 0 24px;
+      box-shadow: 0 10px 24px rgba(156, 91, 85, 0.07);
+    }
+
+    .location-place {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--rose-deep);
+      margin-bottom: 6px;
+    }
+
+    .location-date {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .btn-maps {
+      display: inline-block;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--rose-muted), var(--rose-deep));
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(156, 91, 85, 0.25);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-maps:hover {
+      transform: translateY(-2px);
+      opacity: 0.96;
+    }
+
+    /* RSVP & WhatsApp */
+    .rsvp-box {
+      background: #fffdfb;
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 24px 20px;
+      margin: 16px 0 22px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      outline: 2px solid rgba(194, 131, 125, 0.35);
+      border-color: var(--rose-muted);
+    }
+
+    .attendance-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .choice-btn {
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .choice-btn.active {
+      background: linear-gradient(135deg, var(--rose-muted), var(--rose-deep));
+      color: #ffffff;
+      border-color: var(--rose-deep);
+      box-shadow: 0 8px 18px rgba(156, 91, 85, 0.22);
+    }
+
+    .btn-wa {
+      width: 100%;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2d8a68, #1f6b50);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(31, 107, 80, 0.22);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-wa:hover {
+      transform: translateY(-2px);
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--rose-deep);
+      text-align: center;
+      min-height: 20px;
+    }
+
+    /* Navigasi tombol tanpa titik halaman */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .nav-btn {
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #fffdfb;
+      color: var(--rose-deep);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 16px rgba(156, 91, 85, 0.08);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--pink-soft);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--rose-muted), var(--rose-deep));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hint-small {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="petal-layer" aria-hidden="false"></div>
+
+  <div class="app-shell">
+    <main id="page-container"></main>
+    <p class="hint-small">Sentuh atau klik bunga yang melayang untuk memecahkan bubble dan melihat doa.</p>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        page: 1,
+        attendance: "Hadir",
+        guestName: "",
+        guestMessage: ""
+      };
+
+      const BUBBLE_TEXTS = [
+        "Barakallahu ✨",
+        "Bahagia Selalu 🌸",
+        "Sakinah Mawaddah 💕",
+        "Cinta Abadi 🤍",
+        "Selamat Menempuh Hidup Baru 🌷",
+        "Berkah Sepanjang Masa ✨"
+      ];
+
+      const TYPING_PHRASES = [
+        "Merangkai Kisah Cinta dalam Lembaran Suci...",
+        "Dengan Penuh Kasih, Kami Mengundang Anda..."
+      ];
+
+      const PHOTOS = {
+        cover: "https://cdn.phototourl.com/anon/2026-12-19-671f69f3-b70a-4baf-b6d2-e76f9c4fe069.jpg",
+        bride: "https://cdn.phototourl.com/anon/2026-12-19-582bfe76-9797-4603-b289-708195c27077.jpg",
+        groom: "https://cdn.phototourl.com/anon/2026-12-19-5db71acb-83bd-4386-98a4-91152a1c30b7.jpg",
+        family: "https://cdn.phototourl.com/anon/2026-12-19-aee73387-1f26-4683-a4b1-209fd2088983.jpg"
+      };
+
+      const MAPS_URL = "https://maps.app.goo.gl/QHUSQpooU3saoECw5?g_st=ic";
+      const WA_NUMBER = "6283898715283";
+
+      let typingTimer = null;
+      let typingDone = false;
+
+      function clearTypingTimer() {
+        if (typingTimer !== null) {
+          clearTimeout(typingTimer);
+          typingTimer = null;
+        }
+      }
+
+      function startTypingAnimation() {
+        clearTypingTimer();
+        typingDone = false;
+
+        const textEl = document.getElementById("typing-text");
+        const enterBtn = document.getElementById("btn-mulai-masuk");
+        if (!textEl) return;
+
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function tick() {
+          const currentEl = document.getElementById("typing-text");
+          if (!currentEl) return;
+
+          const currentPhrase = TYPING_PHRASES[phraseIndex];
+
+          if (!isDeleting) {
+            charIndex++;
+            currentEl.textContent = currentPhrase.slice(0, charIndex);
+
+            if (charIndex === currentPhrase.length) {
+              if (phraseIndex === TYPING_PHRASES.length - 1) {
+                typingDone = true;
+                const btn = document.getElementById("btn-mulai-masuk");
+                if (btn) btn.disabled = false;
+                return;
+              }
+              isDeleting = true;
+              typingTimer = setTimeout(tick, 1300);
+              return;
+            }
+            typingTimer = setTimeout(tick, 68);
+          } else {
+            charIndex--;
+            currentEl.textContent = currentPhrase.slice(0, charIndex);
+            if (charIndex === 0) {
+              isDeleting = false;
+              phraseIndex++;
+              typingTimer = setTimeout(tick, 350);
+              return;
+            }
+            typingTimer = setTimeout(tick, 35);
+          }
+        }
+
+        if (enterBtn) enterBtn.disabled = true;
+        tick();
+      }
+
+      function spawnBubbleReaction(x, y) {
+        const label = BUBBLE_TEXTS[Math.floor(Math.random() * BUBBLE_TEXTS.length)];
+        const badge = document.createElement("div");
+        badge.className = "bubble-reaction";
+        badge.textContent = label;
+        badge.style.left = `${x}px`;
+        badge.style.top = `${y}px`;
+        document.body.appendChild(badge);
+
+        setTimeout(() => {
+          if (badge && badge.parentNode) {
+            badge.parentNode.removeChild(badge);
+          }
+        }, 1400);
+      }
+
+      function initFloatingPetals() {
+        const layer = document.getElementById("petal-layer");
+        if (!layer) return;
+        layer.innerHTML = "";
+
+        const flowers = ["🌸", "🌷", "✿", "❀"];
+        const count = 8;
+
+        for (let i = 0; i < count; i++) {
+          const bubble = document.createElement("button");
+          bubble.type = "button";
+          bubble.className = "petal-bubble";
+          bubble.setAttribute("aria-label", "Pecahkan bubble bunga");
+          bubble.textContent = flowers[i % flowers.length];
+
+          let x = Math.random() * Math.max(240, window.innerWidth - 60);
+          let y = Math.random() * Math.max(300, window.innerHeight - 60);
+          let vx = (Math.random() - 0.5) * 0.65;
+          let vy = -0.35 - Math.random() * 0.45;
+
+          bubble.style.left = `${x}px`;
+          bubble.style.top = `${y}px`;
+
+          bubble.addEventListener("click", (e) => {
+            const rect = bubble.getBoundingClientRect();
+            const cx = e.clientX || rect.left + rect.width / 2;
+            const cy = e.clientY || rect.top + rect.height / 2;
+            spawnBubbleReaction(cx, cy);
+
+            bubble.style.transform = "scale(1.35)";
+            bubble.style.opacity = "0";
+            setTimeout(() => {
+              x = Math.random() * Math.max(220, window.innerWidth - 60);
+              y = window.innerHeight + 20;
+              bubble.style.left = `${x}px`;
+              bubble.style.top = `${y}px`;
+              bubble.style.transform = "scale(1)";
+              bubble.style.opacity = "1";
+            }, 260);
+          });
+
+          layer.appendChild(bubble);
+
+          function animateSingle() {
+            x += vx;
+            y += vy;
+
+            if (y < -50) {
+              y = window.innerHeight + 25;
+              x = Math.random() * Math.max(220, window.innerWidth - 60);
+            }
+            if (x < 8) {
+              x = 8;
+              vx = Math.abs(vx);
+            } else if (x > window.innerWidth - 52) {
+              x = window.innerWidth - 52;
+              vx = -Math.abs(vx);
+            }
+
+            bubble.style.left = `${x}px`;
+            bubble.style.top = `${y}px`;
+            requestAnimationFrame(animateSingle);
+          }
+
+          requestAnimationFrame(animateSingle);
+        }
+      }
+
+      function goToPage(targetPage) {
+        const safePage = Math.min(5, Math.max(1, Number(targetPage) || 1));
+        state.page = safePage;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderPage1() {
+        return `
+          <section class="page-card">
+            <div class="eyebrow">Undangan Pernikahan</div>
+            <h1 class="title-serif" style="font-size: clamp(30px, 5vw, 42px);">Mempelai Wanita &amp; Mempelai Pria</h1>
+            <div class="divider"></div>
+
+            <div class="photo-frame">
+              <img src="${PHOTOS.cover}" alt="Foto sampul undangan pernikahan" />
+              <div class="photo-caption">Foto referensi sampul undangan pernikahan</div>
+            </div>
+
+            <div class="typing-wrap">
+              <span id="typing-text" class="typing-text"></span><span class="cursor-inline" aria-hidden="true"></span>
+            </div>
+
+            <div class="nav-bar">
+              <button id="btn-mulai-masuk" type="button" class="nav-btn primary" disabled>Klik Mulai / Masuk</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderPage2() {
+        return `
+          <section class="page-card">
+            <div class="eyebrow">Lembaran Undangan</div>
+            <h2 class="title-serif" style="font-size: clamp(28px, 4.5vw, 36px);">Mempelai Wanita &amp; Mempelai Pria</h2>
+            <div class="divider"></div>
+
+            <div class="couple-grid">
+              <div class="couple-box">
+                <img src="${PHOTOS.bride}" alt="Foto referensi mempelai wanita" />
+                <div class="couple-role">Mempelai Wanita</div>
+                <div class="couple-name">Pengantin Wanita</div>
+                <div class="parents-text">Putri dari Bapak Ini &amp; Ibu Ini</div>
+              </div>
+
+              <div class="couple-box">
+                <img src="${PHOTOS.groom}" alt="Foto referensi mempelai pria" />
+                <div class="couple-role">Mempelai Pria</div>
+                <div class="couple-name">Pengantin Pria</div>
+                <div class="parents-text">Putra dari Bapak Itu &amp; Ibu Itu</div>
+              </div>
+            </div>
+
+            <div class="letter-body">
+              <p>Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir memberikan doa restu pada hari bahagia pernikahan kami.</p>
+              <p>Semoga setiap langkah yang kami tapaki bersama menjadi perjalanan penuh cinta, ketenangan, dan keberkahan sepanjang hayat.</p>
+            </div>
+
+            <div style="text-align: center;">
+              <div class="date-badge">Selasa, 17 Agustus 2027 (17-08-2027)</div>
+            </div>
+
+            <div class="nav-bar">
+              <button type="button" class="nav-btn" data-nav="1">Kembali</button>
+              <button type="button" class="nav-btn primary" data-nav="3">Klik Lanjut</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderPage3() {
+        return `
+          <section class="page-card">
+            <div class="eyebrow">Keluarga Besar</div>
+            <h2 class="title-serif" style="font-size: clamp(28px, 4.5vw, 36px);">Restu Kedua Keluarga</h2>
+            <div class="divider"></div>
+
+            <div class="photo-frame">
+              <img src="${PHOTOS.family}" alt="Foto referensi keluarga kedua mempelai" />
+              <div class="photo-caption">Foto referensi keluarga kedua mempelai</div>
+            </div>
+
+            <div class="couple-grid">
+              <div class="couple-box">
+                <div class="couple-role">Keluarga Mempelai Wanita</div>
+                <div class="couple-name">Bapak Ini &amp; Ibu Ini</div>
+                <div class="parents-text">Orang Tua dari Pengantin Wanita</div>
+              </div>
+
+              <div class="couple-box">
+                <div class="couple-role">Keluarga Mempelai Pria</div>
+                <div class="couple-name">Bapak Itu &amp; Ibu Itu</div>
+                <div class="parents-text">Orang Tua dari Pengantin Pria</div>
+              </div>
+            </div>
+
+            <div class="letter-body">
+              <p>Merupakan suatu kehormatan dan kebahagiaan bagi kedua keluarga apabila Bapak/Ibu/Saudara/i berkenan hadir serta memanjatkan doa terbaik untuk kedua mempelai.</p>
+            </div>
+
+            <div class="nav-bar">
+              <button type="button" class="nav-btn" data-nav="2">Kembali</button>
+              <button type="button" class="nav-btn primary" data-nav="4">Klik Lanjut</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderPage4() {
+        return `
+          <section class="page-card">
+            <div class="eyebrow">Waktu &amp; Tempat</div>
+            <h2 class="title-serif" style="font-size: clamp(28px, 4.5vw, 36px);">Lokasi Acara</h2>
+            <div class="divider"></div>
+
+            <div class="location-card">
+              <div class="location-place">Di Kediaman Mempelai Wanita</div>
+              <div class="location-date">Hari &amp; Tanggal: 17-08-2027</div>
+              <a class="btn-maps" href="${MAPS_URL}" target="_blank" rel="noopener noreferrer">Buka Lokasi Google Maps</a>
+            </div>
+
+            <div class="letter-body">
+              <p>Kehadiran dan doa restu Anda merupakan kado terindah bagi kami dalam menyambut hari istimewa ini.</p>
+            </div>
+
+            <div class="nav-bar">
+              <button type="button" class="nav-btn" data-nav="3">Kembali</button>
+              <button type="button" class="nav-btn primary" data-nav="5">Klik Lanjut</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderPage5() {
+        const hadirActive = state.attendance === "Hadir" ? "active" : "";
+        const tidakActive = state.attendance === "Tidak Hadir" ? "active" : "";
+
+        return `
+          <section class="page-card">
+            <div class="eyebrow">Konfirmasi Kehadiran</div>
+            <h2 class="title-serif" style="font-size: clamp(28px, 4.5vw, 36px);">Konfirmasi &amp; Ucapan WA</h2>
+            <div class="divider"></div>
+
+            <div class="rsvp-box">
+              <div class="field-group">
+                <label class="field-label" for="guest-name">Nama Tamu</label>
+                <input id="guest-name" class="field-input" type="text" placeholder="Masukkan nama Anda" value="${escapeAttr(state.guestName)}" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Status Kehadiran</label>
+                <div class="attendance-row">
+                  <button id="btn-hadir" type="button" class="choice-btn ${hadirActive}">Hadir / Setuju Datang</button>
+                  <button id="btn-tidak-hadir" type="button" class="choice-btn ${tidakActive}">Tidak Hadir</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="guest-msg">Ucapan &amp; Doa</label>
+                <textarea id="guest-msg" class="field-textarea" rows="3" placeholder="Tuliskan doa dan ucapan untuk kedua mempelai">${escapeText(state.guestMessage)}</textarea>
+              </div>
+
+              <button id="btn-kirim-wa" type="button" class="btn-wa">Kirim Konfirmasi via WhatsApp</button>
+              <div id="rsvp-status" class="status-note"></div>
+            </div>
+
+            <div class="nav-bar">
+              <button type="button" class="nav-btn" data-nav="4">Kembali</button>
+              <button type="button" class="nav-btn" data-nav="1">Kembali ke Awal</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function escapeAttr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function escapeText(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-nav]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-nav");
+            goToPage(target);
+          });
+        });
+
+        const mulaiBtn = document.getElementById("btn-mulai-masuk");
+        if (mulaiBtn) {
+          mulaiBtn.addEventListener("click", () => {
+            goToPage(2);
+          });
+        }
+
+        const nameInput = document.getElementById("guest-name");
+        if (nameInput) {
+          nameInput.addEventListener("input", (e) => {
+            state.guestName = e.target.value;
+          });
+        }
+
+        const msgInput = document.getElementById("guest-msg");
+        if (msgInput) {
+          msgInput.addEventListener("input", (e) => {
+            state.guestMessage = e.target.value;
+          });
+        }
+
+        const btnHadir = document.getElementById("btn-hadir");
+        const btnTidak = document.getElementById("btn-tidak-hadir");
+
+        if (btnHadir && btnTidak) {
+          btnHadir.addEventListener("click", () => {
+            state.attendance = "Hadir";
+            btnHadir.classList.add("active");
+            btnTidak.classList.remove("active");
+          });
+
+          btnTidak.addEventListener("click", () => {
+            state.attendance = "Tidak Hadir";
+            btnTidak.classList.add("active");
+            btnHadir.classList.remove("active");
+          });
+        }
+
+        const btnWa = document.getElementById("btn-kirim-wa");
+        const statusEl = document.getElementById("rsvp-status");
+
+        if (btnWa) {
+          btnWa.addEventListener("click", () => {
+            const nama = (state.guestName || "").trim() || "Tamu Undangan";
+            const status = state.attendance || "Hadir";
+            const pesan = (state.guestMessage || "").trim() || "Selamat menempuh hidup baru, semoga bahagia selalu.";
+
+            const teks =
+              `Halo, saya *${nama}* ingin mengonfirmasi kehadiran pernikahan (17-08-2027).\n` +
+              `Status: *${status}*\n` +
+              `Ucapan & Doa: ${pesan}`;
+
+            const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(teks)}`;
+            if (statusEl) {
+              statusEl.textContent = `Konfirmasi (${status}) siap dikirim ke WhatsApp.`;
+            }
+            window.open(url, "_blank", "noopener,noreferrer");
+          });
+        }
+      }
+
+      function render() {
+        clearTypingTimer();
+        const container = document.getElementById("page-container");
+        if (!container) return;
+
+        let html = "";
+        if (state.page === 1) html = renderPage1();
+        else if (state.page === 2) html = renderPage2();
+        else if (state.page === 3) html = renderPage3();
+        else if (state.page === 4) html = renderPage4();
+        else html = renderPage5();
+
+        container.innerHTML = html;
+        bindEvents();
+
+        if (state.page === 1) {
+          startTypingAnimation();
+        }
+      }
+
+      initFloatingPetals();
+      render();
+    })();
+  </script>
+</body>
+</html>
